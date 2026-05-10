@@ -90,8 +90,6 @@ body{background:var(--bg);color:var(--text);font-family:'Sora','Noto Sans TC',sa
 .ex-row select:focus,.ex-row input:focus{border-color:var(--accent2);}
 .ex-row select option{background:var(--surface);}
 .walk-row{display:none;margin-top:11px;padding:11px 13px;background:rgba(82,183,136,.07);border-radius:9px;border-left:3px solid var(--accent2);}
-.add-ex-btn{width:100%;background:transparent;border:1.5px dashed rgba(45,106,79,.28);border-radius:12px;color:var(--accent);font-weight:800;font-size:14px;padding:11px;cursor:pointer;transition:all .2s;margin-top:5px;font-family:'Sora','Noto Sans TC',sans-serif;}
-.add-ex-btn:hover{background:rgba(45,106,79,.06);border-color:var(--accent);}
 .ex-sum{font-size:12px;color:var(--accent);font-family:'JetBrains Mono',monospace;font-weight:700;margin-top:9px;padding:7px 11px;background:rgba(82,183,136,.08);border-radius:8px;display:none;}
 
 /* FUNCTIONAL FITNESS */
@@ -209,6 +207,9 @@ body{background:var(--bg);color:var(--text);font-family:'Sora','Noto Sans TC',sa
 .reset-btn:hover{border-color:var(--text2);color:var(--ink);}
 .ref-note{border-top:1px solid var(--border);margin-top:13px;padding-top:11px;font-size:11px;color:var(--text3);line-height:1.7;}
 
+/* COLLAPSIBLE ARROW ACTIVE */
+.sect-title.open > span[id$="Arrow"], span[id$="Arrow"].open { transform: rotate(90deg); display:inline-block; }
+
 @media(max-width:600px){
   .step-tab .step-ttl{display:none;}
   .ex-row{grid-template-columns:1fr 1fr;}
@@ -219,6 +220,20 @@ body{background:var(--bg);color:var(--text);font-family:'Sora','Noto Sans TC',sa
   .bar-track{grid-column:1/-1;order:3;}
   .bar-right{order:2;}
   .bar-meta{grid-column:1/-1;order:4;text-align:left;}
+  /* Mobile text size bumps */
+  .ilbl{font-size:12px;}
+  .ihint{font-size:12px;}
+  .sect-note{font-size:14px;}
+  .irow input,.irow select{font-size:18px;}
+  .func-lbl{font-size:13px;}
+  .func-desc{font-size:12px;}
+  .sc-metric{font-size:11px;}
+  .sc-value{font-size:20px;}
+  .sc-age,.sc-badge{font-size:12px;}
+  .adv-item{font-size:14px;}
+  .ref-note{font-size:12px;}
+  .pri-card li{font-size:14px;}
+  .bar-lbl{font-size:13px;}
 }
 </style>
 </head>
@@ -294,8 +309,16 @@ body{background:var(--bg);color:var(--text);font-family:'Sora','Noto Sans TC',sa
     </div>
 
     <div class="sect">
-      <div class="sect-title">⚖️ 體態組成 <span class="opt-badge">有體脂機再填</span></div>
-      <p class="sect-note">需要體脂機才有這些數據，沒有可略過。選擇型號可讓評分更精確地校正誤差。</p>
+      <div class="sect-title">⚖️ 體態組成</div>
+      <div class="sect-toggle" onclick="toggleSect('bodyCompSect','bodyCompArrow')" style="cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;margin-bottom:11px;">
+        <span style="font-size:20px;">📊</span>
+        <div style="flex:1;">
+          <div style="font-size:14px;font-weight:800;color:var(--ink);">有體脂機？展開填寫，自動校正誤差</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px;">沒有體脂機可略過，其他數據仍可評估 → 點此展開</div>
+        </div>
+        <span id="bodyCompArrow" style="font-size:16px;color:var(--text3);transition:transform .3s;">▸</span>
+      </div>
+      <div id="bodyCompSect" style="display:none;">
       <div class="igroup" style="margin-bottom:11px;">
         <label class="ilbl">體脂機型號（誤差校正用）</label>
         <div class="irow"><select id="deviceModel" onchange="updateDevNote()">
@@ -329,11 +352,12 @@ body{background:var(--bg);color:var(--text);font-family:'Sora','Noto Sans TC',sa
       </div>
       <div class="ig">
         <div class="igroup"><label class="ilbl">體脂率</label><div class="irow"><input type="number" id="bodyFat" placeholder="18" step="0.1" min="3" max="55" inputmode="decimal"><span class="iunit">%</span></div></div>
-        <div class="igroup"><label class="ilbl">骨骼肌率</label><div class="irow"><input type="number" id="muscleRate" placeholder="75" step="0.1" min="40" max="95" inputmode="decimal"><span class="iunit">%</span></div></div>
-        <div class="igroup"><label class="ilbl">骨骼肌量</label><div class="irow"><input type="number" id="muscleMass" placeholder="52" step="0.1" min="15" max="90" inputmode="decimal"><span class="iunit">kg</span></div></div>
+        <div class="igroup"><label class="ilbl">肌肉率（骨骼肌率）</label><div class="irow"><input type="number" id="muscleRate" placeholder="75" step="0.1" min="40" max="95" inputmode="decimal"><span class="iunit">%</span></div></div>
+        <div class="igroup"><label class="ilbl">肌肉量（骨骼肌量）</label><div class="irow"><input type="number" id="muscleMass" placeholder="52" step="0.1" min="15" max="90" inputmode="decimal"><span class="iunit">kg</span></div></div>
         <div class="igroup"><label class="ilbl">內臟脂肪</label><div class="irow"><input type="number" id="visceralFat" placeholder="3" step="0.5" min="1" max="25" inputmode="decimal"><span class="iunit">級</span></div><p class="ihint">正常1–9／偏高10–14／危險≥15</p></div>
         <div class="igroup"><label class="ilbl">基礎代謝</label><div class="irow"><input type="number" id="bmr" placeholder="1580" min="900" max="3500" inputmode="numeric"><span class="iunit">kcal</span></div></div>
       </div>
+      </div><!-- /bodyCompSect -->
     </div>
 
     <div class="sect">
@@ -367,8 +391,17 @@ body{background:var(--bg);color:var(--text);font-family:'Sora','Noto Sans TC',sa
     <div class="sect">
       <div class="sect-title">💓 心血管指標</div>
       <p class="sect-note">選填穿戴裝置後，HRV 與睡眠評分會依裝置可信度自動調整權重。只填血壓也很有參考價值。</p>
+      <div class="sect-toggle" onclick="toggleSect('wearSect','wearArrow')" style="cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;margin-bottom:11px;">
+        <span style="font-size:18px;">⌚</span>
+        <div style="flex:1;">
+          <div style="font-size:14px;font-weight:800;color:var(--ink);">有穿戴裝置？選型號讓 HRV 與睡眠評分更準確</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px;">Apple Watch / Garmin / Polar / Xiaomi 等 → 點此展開</div>
+        </div>
+        <span id="wearArrow" style="font-size:16px;color:var(--text3);transition:transform .3s;">▸</span>
+      </div>
+      <div id="wearSect" style="display:none;">
       <div class="igroup" style="margin-bottom:11px;">
-        <label class="ilbl">穿戴裝置型號（選填）</label>
+        <label class="ilbl">穿戴裝置型號</label>
         <div class="irow"><select id="wearableModel" onchange="updateWearNote()">
           <option value="">未使用穿戴裝置</option>
           <optgroup label="Apple Watch">
@@ -402,6 +435,7 @@ body{background:var(--bg);color:var(--text);font-family:'Sora','Noto Sans TC',sa
         </select></div>
         <div class="dev-note" id="wearNote" style="display:none;"></div>
       </div>
+      </div><!-- /wearSect -->
       <div class="ig">
         <div class="igroup"><label class="ilbl">靜止心率</label><div class="irow"><input type="number" id="restingHR" placeholder="60" min="30" max="120" inputmode="numeric"><span class="iunit">bpm</span></div><p class="ihint">早晨未起床前最準確</p></div>
         <div class="igroup"><label class="ilbl">HRV <span class="opt-badge">穿戴裝置</span></label><div class="irow"><input type="number" id="hrv" placeholder="70" min="10" max="200" inputmode="numeric"><span class="iunit">ms</span></div><p class="ihint">建議填 7 天平均值</p></div>
@@ -421,9 +455,18 @@ body{background:var(--bg);color:var(--text);font-family:'Sora','Noto Sans TC',sa
         <div class="igroup"><label class="ilbl">通常幾點起床 <span class="opt-badge">選填</span></label><div class="irow"><select id="waketime"><option value="">未填</option><option value="0500">05:00 以前</option><option value="0530">05:30</option><option value="0600">06:00</option><option value="0630">06:30</option><option value="0700">07:00</option><option value="0730">07:30</option><option value="0800">08:00</option><option value="0830">08:30</option><option value="0900">09:00</option><option value="0930">09:30</option><option value="1000">10:00 以後</option></select></div><p class="ihint">習慣性起床時間</p></div>
         <div class="igroup"><label class="ilbl">作息規律性 <span class="opt-badge">選填</span></label><div class="irow"><select id="sleepRegularity"><option value="">未填</option><option value="very">非常規律（每天差不多）</option><option value="mostly">大致規律（±1小時內）</option><option value="irregular">不太規律（±2小時以上）</option><option value="chaos">很亂（週末晚睡晚起）</option></select></div></div>
         <div class="igroup"><label class="ilbl">睡前習慣 <span class="opt-badge">選填</span></label><div class="irow"><select id="sleepHabit"><option value="">未填</option><option value="good">有固定放鬆流程（不看手機）</option><option value="ok">偶爾滑手機後入睡</option><option value="bad">睡前長時間用手機/電腦</option><option value="work">睡前還在工作或思考</option></select></div></div>
-        <div class="igroup"><label class="ilbl">深睡 <span class="opt-badge">穿戴裝置</span></label><div class="irow"><input type="number" id="deepSleepH" placeholder="0" min="0" max="4" style="max-width:50px;"><span class="iunit">時</span><input type="number" id="deepSleepM" placeholder="45" min="0" max="59" style="max-width:50px;"><span class="iunit">分</span></div></div>
-        <div class="igroup"><label class="ilbl">REM <span class="opt-badge">穿戴裝置</span></label><div class="irow"><input type="number" id="remH" placeholder="1" min="0" max="5" style="max-width:50px;"><span class="iunit">時</span><input type="number" id="remM" placeholder="30" min="0" max="59" style="max-width:50px;"><span class="iunit">分</span></div></div>
-        <div class="igroup"><label class="ilbl">夜間清醒 <span class="opt-badge">穿戴裝置</span></label><div class="irow"><input type="number" id="awakeH" placeholder="0" min="0" max="4" style="max-width:50px;"><span class="iunit">時</span><input type="number" id="awakeM" placeholder="15" min="0" max="59" style="max-width:50px;"><span class="iunit">分</span></div></div>
+      </div><!-- /basic sleep grid -->
+      <div class="sect-toggle" onclick="toggleSect('sleepDevSect','sleepDevArrow')" style="cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px;padding:11px 14px;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;margin-top:10px;">
+        <span style="font-size:16px;">📊</span>
+        <div style="flex:1;"><div style="font-size:14px;font-weight:700;color:var(--ink);">有穿戴裝置睡眠數據？展開填寫</div><div style="font-size:12px;color:var(--text3);margin-top:1px;">深睡、快速動眼期（REM）、夜間清醒時間</div></div>
+        <span id="sleepDevArrow" style="font-size:16px;color:var(--text3);transition:transform .3s;">▸</span>
+      </div>
+      <div id="sleepDevSect" style="display:none;margin-top:10px;">
+        <div class="ig">
+          <div class="igroup"><label class="ilbl">深睡時間</label><div class="irow"><input type="number" id="deepSleepH" placeholder="0" min="0" max="4" style="max-width:50px;"><span class="iunit">時</span><input type="number" id="deepSleepM" placeholder="45" min="0" max="59" style="max-width:50px;"><span class="iunit">分</span></div><p class="ihint">深度非快速動眼睡眠（NREM 3期）</p></div>
+          <div class="igroup"><label class="ilbl">快速動眼期（REM）</label><div class="irow"><input type="number" id="remH" placeholder="1" min="0" max="5" style="max-width:50px;"><span class="iunit">時</span><input type="number" id="remM" placeholder="30" min="0" max="59" style="max-width:50px;"><span class="iunit">分</span></div><p class="ihint">做夢期，與記憶鞏固有關</p></div>
+          <div class="igroup"><label class="ilbl">夜間清醒時間</label><div class="irow"><input type="number" id="awakeH" placeholder="0" min="0" max="4" style="max-width:50px;"><span class="iunit">時</span><input type="number" id="awakeM" placeholder="15" min="0" max="59" style="max-width:50px;"><span class="iunit">分</span></div></div>
+        </div>
       </div>
     </div>
     <div class="nav-btns">
@@ -438,7 +481,14 @@ body{background:var(--bg);color:var(--text);font-family:'Sora','Noto Sans TC',sa
       <div class="sect-title">🏋️ 運動習慣</div>
       <p class="sect-note">可新增多種運動，反映一週不同天的訓練組合。步行可填步數，不確定可估算。<br>評估會依所有項目整體判斷，並考量運動強度。</p>
       <div id="exerciseList"></div>
-      <button class="add-ex-btn" onclick="addEx()">＋ 新增運動項目</button>
+      <div class="sect-toggle" onclick="addEx()" style="cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;margin-top:8px;transition:all .2s;" onmouseover="this.style.background='rgba(45,106,79,0.08)';this.style.borderColor='var(--accent)'" onmouseout="this.style.background='var(--surface2)';this.style.borderColor='var(--border)'">
+        <span style="font-size:20px;">➕</span>
+        <div style="flex:1;">
+          <div style="font-size:14px;font-weight:800;color:var(--accent);">新增運動項目</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px;">每週不同天的運動可以分開新增，例如重訓3天 + 冥想7天</div>
+        </div>
+        <span style="font-size:16px;color:var(--accent);">＋</span>
+      </div>
       <div class="ex-sum" id="exSum"></div>
     </div>
 
@@ -446,8 +496,19 @@ body{background:var(--bg);color:var(--text);font-family:'Sora','Noto Sans TC',sa
       <div class="sect-title">💧 飲水 &amp; 飲食</div>
       <div class="ig">
         <div class="igroup"><label class="ilbl">每日飲水量（純水）</label><div class="irow"><input type="number" id="water" placeholder="2000" min="300" max="7000" inputmode="numeric"><span class="iunit">cc</span></div><p class="ihint">500cc瓶裝水×幾瓶可估算</p></div>
-        <div class="igroup"><label class="ilbl">每週手搖飲</label><div class="irow"><input type="number" id="bubbleTea" placeholder="1" min="0" max="21" step="1" inputmode="numeric"><span class="iunit">杯</span></div></div>
-        <div class="igroup"><label class="ilbl">手搖飲甜度</label><div class="irow"><select id="bubbleSugar"><option value="">未填</option><option value="nosug">無糖</option><option value="quarter">少糖以下</option><option value="half">半糖</option><option value="full">全糖</option></select></div></div>
+        <div class="igroup" style="grid-column:span 2;">
+          <label class="ilbl">每週手搖飲 / 含糖飲料</label>
+          <div class="irow" style="gap:14px;flex-wrap:wrap;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ink);"><input type="radio" name="btChoice" value="no" onchange="toggleBubbleTea(false)" style="accent-color:var(--accent);width:16px;height:16px;"> 不喝</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ink);"><input type="radio" name="btChoice" value="yes" onchange="toggleBubbleTea(true)" style="accent-color:var(--accent);width:16px;height:16px;"> 有喝，展開填細節</label>
+          </div>
+          <div id="bubbleTeaDetail" style="display:none;margin-top:10px;padding:12px 14px;background:var(--surface2);border-radius:10px;border-left:3px solid var(--accent3);">
+            <div class="ig" style="gap:9px;">
+              <div class="igroup"><label class="ilbl">每週幾杯</label><div class="irow"><input type="number" id="bubbleTea" placeholder="3" min="1" max="21" step="1" inputmode="numeric"><span class="iunit">杯</span></div></div>
+              <div class="igroup"><label class="ilbl">習慣甜度</label><div class="irow"><select id="bubbleSugar"><option value="">未填</option><option value="nosug">無糖</option><option value="quarter">少糖以下</option><option value="half">半糖</option><option value="full">全糖 / 不減糖</option></select></div></div>
+            </div>
+          </div>
+        </div>
         <div class="igroup"><label class="ilbl">每週蔬菜攝取</label><div class="irow"><select id="vegFreq"><option value="">未填</option><option value="daily">每天都吃</option><option value="mostdays">大部分天（4–6天）</option><option value="sometimes">有時（1–3天）</option><option value="rare">很少吃蔬菜</option></select></div></div>
       </div>
     </div>
@@ -513,6 +574,21 @@ body{background:var(--bg);color:var(--text);font-family:'Sora','Noto Sans TC',sa
       <div class="bt-type" id="btType">—</div>
       <div class="bt-desc" id="btDesc"></div>
     </div>
+
+    <!-- ANIMAL BODY TYPE -->
+    <div id="animalCard" style="display:none;background:linear-gradient(135deg,#f0faf4,#e8f5e9);border:1.5px solid #c8e6c9;border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 2px 12px rgba(45,106,79,0.08);">
+      <div style="font-size:11px;font-weight:800;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;">🐾 動物體型對照</div>
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div id="animalEmoji" style="font-size:72px;line-height:1;flex-shrink:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.15));"></div>
+        <div style="flex:1;min-width:0;">
+          <div id="animalName" style="font-size:24px;font-weight:800;color:var(--ink);margin-bottom:6px;"></div>
+          <div id="animalTagline" style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:8px;"></div>
+          <div id="animalDesc" style="font-size:14px;color:var(--text2);line-height:1.65;"></div>
+        </div>
+      </div>
+      <div id="animalStats" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;"></div>
+      <div id="animalTip" style="margin-top:12px;padding:10px 14px;background:rgba(255,255,255,0.7);border-radius:10px;font-size:13px;color:var(--text2);line-height:1.6;"></div>
+    </div>
     <div class="rank-card">
       <div class="rank-main">
         <div class="rank-lbl">Taiwan Peer Rank（模擬推估）</div>
@@ -577,6 +653,23 @@ function goStep(n){
 }
 function selFunc(el,grp,val){document.querySelectorAll(`#${grp}Row .func-card`).forEach(c=>c.classList.remove('sel'));el.classList.add('sel');el.dataset.sel=val;}
 
+function toggleSect(sectId, arrowId){
+  const sect=document.getElementById(sectId);
+  const arrow=document.getElementById(arrowId);
+  const open = sect.style.display==='none' || sect.style.display==='';
+  sect.style.display = open ? 'block' : 'none';
+  if(arrow) arrow.style.transform = open ? 'rotate(90deg)' : 'rotate(0deg)';
+}
+
+function toggleBubbleTea(show){
+  document.getElementById('bubbleTeaDetail').style.display = show ? 'block' : 'none';
+  if(!show){
+    const inp = document.getElementById('bubbleTea');
+    if(inp) inp.value = '';
+    document.getElementById('bubbleSugar').value = '';
+  }
+}
+
 // ── DEVICE TABLES ──
 const devNotes={omron_hbf:'站立式BIA，受水分與足底接觸影響。已降低體組成權重，建議固定晨起排尿後量測看7天平均。',omron_karada:'手持+腳踩BIA，比單純腳踩穩定，但仍不適跨裝置比較。',tanita_bc:'多電極BIA，趨勢追蹤價值較高。已保留較高權重，建議固定量測條件。',tanita_rd:'多頻BIA，趨勢穩定性佳。保留較高權重，不等同DEXA或醫療診斷。',tanita_basic:'基本款BIA，單次值誤差較大。已降低權重，建議以腰圍、體重趨勢輔助。',inbody_770:'多頻分段BIA，固定條件下穩定性佳。保留較高權重，仍建議看趨勢。',inbody_380:'商用分段BIA，適合追蹤同裝置變化。',inbody_dial:'家用分段BIA，受水分與姿勢影響。已中度降權，建議看7天平均。',xiaomi_s400:'家用BIA，適合趨勢追蹤，單次值保守解讀。已降低體組成權重。',xiaomi_basic:'家用基本款BIA，單次值不建議作精準判斷。已明顯降低體組成權重。',garmin_bodyscale:'家用BIA，適合同裝置趨勢追蹤，固定時間量測。',withings:'家用BIA，趨勢追蹤價值高於單次判斷，建議用7天平均。',fitbit_aria:'家用BIA，單次值保守解讀。已降低體組成權重。',general:'不同品牌演算法差異大，已降低權重，建議固定時間空腹排尿後量測看趨勢。'};
 const wearNotes={apple_s9:'HRV、心率與睡眠分期適合看同裝置趨勢，睡眠階段非腦波量測，優先參考總睡眠時長。',apple_s7s8:'HRV與睡眠分期已中度降權，建議看週平均，不用單日數字判斷。',apple_se:'睡眠分期與血氧資料較有限，建議主要參考總睡眠時長、靜止心率與長期趨勢。',garmin_fenix:'HRV趨勢參考價值較高，建議以7天平均或裝置內HRV Status為主。',garmin_forerunner:'HRV趨勢參考價值較高，睡眠分期仍建議作輔助不作單次判斷。',garmin_venu:'適合看心率與睡眠總時長趨勢，HRV與分期資料已降低權重。',polar_h10:'靜止狀態HRV可信度較高，建議固定姿勢與時間量測。',polar_vantage:'HRV與睡眠趨勢可參考，建議用週平均而非單日值。',polar_pacer:'HRV與睡眠分期作輔助參考，總睡眠時長與恢復感更重要。',whoop4:'適合看長期恢復趨勢，單一HRV或睡眠分期不建議直接作健康判斷。',fitbit_charge6:'總睡眠時間通常比睡眠分期更值得參考，深睡與REM已降低權重。',fitbit_sense2:'可追蹤睡眠與壓力趨勢，分期資料建議看長期平均。',samsung_galaxy:'心率與睡眠趨勢可參考，血壓功能需定期官方方式校正。',xiaomi_band8:'適合看步數、心率與總睡眠時長趨勢，HRV與睡眠分期已明顯降權。',xiaomi_watch:'適合趨勢追蹤，HRV與睡眠分期請保守解讀。',wearable_general:'PPG量測與睡眠演算法差異大，已降低HRV與睡眠分期權重，建議同裝置長期追蹤。'};
@@ -603,8 +696,43 @@ function addEx(){
 }
 function onExType(sel,id){document.getElementById(`wr${id}`).style.display=sel.value==='walk'?'block':'none';updExSum();}
 function rmEx(id){const el=document.getElementById(`exB${id}`);if(el)el.remove();updExSum();}
-function getExEntries(){const es=[];document.querySelectorAll('.ex-block').forEach(el=>{const t=el.querySelector('.ex-type')?.value,d=parseFloat(el.querySelector('.ex-days')?.value)||0,m=parseFloat(el.querySelector('.ex-mins')?.value)||0,i=el.querySelector('.ex-int')?.value||'mod',s=parseFloat(el.querySelector('.ex-steps')?.value)||0;if(t&&t!=='none'&&d>0)es.push({type:t,days:d,mins:m,int:i,steps:s});});return es;}
-function updExSum(){const es=getExEntries(),d=es.reduce((s,e)=>s+e.days,0),m=es.reduce((s,e)=>s+e.days*e.mins,0),st=es.filter(e=>e.type==='walk').reduce((s,e)=>s+e.steps,0),sum=document.getElementById('exSum');if(d>0){sum.style.display='block';let t=`本週合計：${d}天 · ${m}分鐘`;if(st>0)t+=` · 步行${st.toLocaleString()}步`;if(d>7)t+=' ⚠️ 天數超過7天，請確認';if(m>2100)t+=' ⚠️ 週總分鐘數超過2100分鐘（約5小時/天），計算將自動上限截斷';sum.textContent=t;}else sum.style.display='none';}
+function getExEntries(){
+  const es=[];
+  const stackable=['yoga','walk']; // can overlap with main exercises on same day
+  document.querySelectorAll('.ex-block').forEach(el=>{
+    const t=el.querySelector('.ex-type')?.value;
+    const d=parseFloat(el.querySelector('.ex-days')?.value)||0;
+    const m=parseFloat(el.querySelector('.ex-mins')?.value)||0;
+    const i=el.querySelector('.ex-int')?.value||'easy';
+    const s=parseFloat(el.querySelector('.ex-steps')?.value)||0;
+    if(t&&t!=='none'&&d>0) es.push({type:t,days:d,mins:m,int:i,steps:s,stackable:stackable.includes(t)});
+  });
+  return es;
+}
+function updExSum(){
+  const es=getExEntries();
+  // Separate low-overlap types: yoga/meditation/walk can stack with other exercises on same day
+  const nonStack=['yoga','walk']; // these are additive, don't count toward "day" overlap
+  const mainEs=es.filter(e=>!nonStack.includes(e.type));
+  const stackEs=es.filter(e=>nonStack.includes(e.type));
+  const mainDays=mainEs.reduce((s,e)=>s+e.days,0);
+  const totalDays=es.reduce((s,e)=>s+e.days,0);
+  const m=es.reduce((s,e)=>s+e.days*e.mins,0);
+  const st=es.filter(e=>e.type==='walk').reduce((s,e)=>s+e.steps,0);
+  const sum=document.getElementById('exSum');
+  if(totalDays>0){
+    sum.style.display='block';
+    let t=`本週合計：主訓練 ${mainDays} 天 · 總 ${totalDays} 天 · ${m} 分鐘`;
+    if(st>0) t+=` · 步行${st.toLocaleString()}步`;
+    if(stackEs.length>0){
+      const stackNames=stackEs.map(e=>({yoga:'冥想/伸展',walk:'步行'})[e.type]||e.type);
+      t+=`　✓ ${[...new Set(stackNames)].join('、')}可與主訓練同天疊加，不重複計算天數`;
+    }
+    if(mainDays>7) t+=' ⚠️ 主訓練天數超過7天，請確認';
+    if(m>2100) t+=' ⚠️ 週總分鐘數超過2100分鐘，計算將自動截斷';
+    sum.textContent=t;
+  } else sum.style.display='none';
+}
 
 // ── PEER RANK ──
 function peerRank({age,gender,totalScore,bioAge,bmi,waist,sys,dia,glucose,slpH,totalExMins,smoking}){
@@ -641,7 +769,13 @@ function calculate(){
   const rH=gv('remH',0),rM=gv('remM',0),rem=(!hi('remH')&&!hi('remM'))?null:rH*60+rM;
   const slH=gv('sleepH',0),slM=gv('sleepM',0),slpDur=(!hi('sleepH')&&!hi('sleepM'))?null:slH+slM/60;
   const awH=gv('awakeH',0),awM=gv('awakeM',0),awake=(!hi('awakeH')&&!hi('awakeM'))?null:awH*60+awM;
-  const exEs=getExEntries(),exDays=exEs.reduce((s,e)=>s+e.days,0),exMinsRaw=exEs.reduce((s,e)=>s+e.days*e.mins,0),exMins=Math.min(exMinsRaw,2100);
+  const exEs=getExEntries();
+  // stackable items (yoga, walk) don't inflate the main exercise day count
+  const mainExEs=exEs.filter(e=>!e.stackable);
+  const stackExEs=exEs.filter(e=>e.stackable);
+  const exDays=mainExEs.reduce((s,e)=>s+e.days,0); // only main training days for scoring
+  const exMinsRaw=exEs.reduce((s,e)=>s+e.days*e.mins,0);
+  const exMins=Math.min(exMinsRaw,2100);
   const walkEs=exEs.filter(e=>e.type==='walk');
   const dailySteps=walkEs.length>0?walkEs.reduce((s,e)=>s+e.steps,0)/walkEs.length:0;
   const bedtime=gs('bedtime'),waketime=gs('waketime'),sleepReg=gs('sleepRegularity'),sleepHabit=gs('sleepHabit');
@@ -691,8 +825,8 @@ function calculate(){
     const thr=gender==='male'?[82,76,70,65]:[75,70,65,60];
     let ml=mr>=thr[0]?'excellent':mr>=thr[1]?'good':mr>=thr[2]?'fair':'poor';
     const cn=dk?`權重依裝置可信度調整（常見誤差${corr.err}）；骨骼肌率易受水分影響，建議固定條件追蹤趨勢`:null;
-    addM({label:'骨骼肌率',value:mr,unit:'%',level:ml,weight:Math.round(2*bcc*10)/10,
-      adv:ml==='excellent'||ml==='good'?`骨骼肌率 ${mr}% 表現不錯，對體力與代謝有幫助`:`骨骼肌率 ${mr}% 可提升，建議增加阻力訓練與蛋白質攝取`,cn});
+    addM({label:'肌肉率（骨骼肌率）',value:mr,unit:'%',level:ml,weight:Math.round(2*bcc*10)/10,
+      adv:ml==='excellent'||ml==='good'?`肌肉率（骨骼肌率） ${mr}% 表現不錯，對體力與代謝有幫助`:`肌肉率（骨骼肌率） ${mr}% 可提升，建議增加阻力訓練與蛋白質攝取`,cn});
   }
 
   // MUSCLE MASS
@@ -700,8 +834,8 @@ function calculate(){
     const tgt=gender==='male'?(weight?weight*0.42:28):(weight?weight*0.32:20);
     const ratio=mm/tgt,ml=ratio>=1.12?'excellent':ratio>=1?'good':ratio>=0.9?'fair':'poor';
     const cn=dk?`權重依裝置可信度調整（常見誤差${corr.err}）；骨骼肌量受演算法與水分影響，建議以趨勢判斷`:null;
-    addM({label:'骨骼肌量',value:mm,unit:'kg',level:ml,weight:Math.round(1.2*bcc*10)/10,
-      adv:ml==='poor'||ml==='fair'?`骨骼肌量 ${mm}kg 可提升，每週2次阻力訓練+足夠蛋白質是關鍵`:`骨骼肌量 ${mm}kg 表現良好`,
+    addM({label:'肌肉量（骨骼肌量）',value:mm,unit:'kg',level:ml,weight:Math.round(1.2*bcc*10)/10,
+      adv:ml==='poor'||ml==='fair'?`肌肉量（骨骼肌量） ${mm}kg 可提升，每週2次阻力訓練+足夠蛋白質是關鍵`:`肌肉量（骨骼肌量） ${mm}kg 表現良好`,
       act:'每週2次全身阻力訓練，每餐補充豆魚蛋肉或乳製品',cn});
   }
 
@@ -930,16 +1064,22 @@ function calculate(){
   // EXERCISE
   if(exEs.length>0){
     const tSc={strength:90,hiit:88,mixed:95,cardio:80,sport:78,yoga:65,walk:55,none:10};
-    const tLbl={strength:'重訓',hiit:'HIIT',mixed:'重訓+有氧',cardio:'有氧',sport:'球類',yoga:'瑜珈',walk:'步行',none:'不運動'};
+    const tLbl={strength:'重訓',hiit:'HIIT',mixed:'重訓+有氧',cardio:'有氧',sport:'球類',yoga:'瑜珈/冥想',walk:'步行',none:'不運動'};
     const iMult={easy:0.75,mod:1.0,hard:1.2};
-    const wtSc=exEs.reduce((s,e)=>s+(tSc[e.type]||50)*(iMult[e.int]||1)*e.days,0)/Math.max(1,exDays);
+    // Main exercises: weighted score by type × intensity × days
+    const mainWtSc=mainExEs.length>0
+      ? mainExEs.reduce((s,e)=>s+(tSc[e.type]||50)*(iMult[e.int]||1)*e.days,0)/Math.max(1,exDays)
+      : 50;
+    // Stackable bonus: yoga/walk add quality bonus but don't change day count
+    const stackBonus=stackExEs.reduce((s,e)=>{
+      const b=(e.type==='yoga'?8:4)*(iMult[e.int]||0.75); return s+Math.min(b,12);},0);
+    const wtSc=Math.min(100,mainWtSc+stackBonus);
     const daysSc=exDays>=5?100:exDays>=4?90:exDays>=3?75:exDays>=2?55:exDays>=1?35:0;
     const minsSc=exMins>=300?100:exMins>=200?85:exMins>=120?70:exMins>=60?50:30;
     let sBonus=0,sNote='';
     if(dailySteps>0){if(dailySteps>=10000){sBonus=8;sNote=`每日約${Math.round(dailySteps).toLocaleString()}步，達理想目標`;}else if(dailySteps>=7500){sBonus=5;sNote=`每日約${Math.round(dailySteps).toLocaleString()}步，步行量良好`;}else if(dailySteps>=5000){sBonus=2;sNote=`每日約${Math.round(dailySteps).toLocaleString()}步，建議提升到8000步以上`;}else{sNote=`每日約${Math.round(dailySteps).toLocaleString()}步，偏少`;}}
     const combined=Math.min(100,Math.round(wtSc*0.5+daysSc*0.3+minsSc*0.2+sBonus));
     const el=combined>=88?'excellent':combined>=72?'good':combined>=55?'fair':'poor';
-    const tNames=[...new Set(exEs.map(e=>tLbl[e.type]))].join('、');
     const stepsD=dailySteps>0?` · 步行${Math.round(dailySteps).toLocaleString()}步`:'';
     scores.push({score:combined,weight:2,label:'運動習慣',level:el});
     cards.push({label:'運動習慣',value:`${Math.min(exDays,7)}天/週`,level:el,bioAge:baStr(el),noAge:false,badge:BG[el]});
@@ -947,14 +1087,19 @@ function calculate(){
     const hasStr=exEs.some(e=>['strength','mixed','hiit'].includes(e.type));
     const hasCar=exEs.some(e=>['cardio','mixed','hiit','sport','walk'].includes(e.type));
     const hasWalk=exEs.some(e=>e.type==='walk'),hasHI=exEs.some(e=>['strength','hiit','mixed'].includes(e.type));
+    const hasYoga=exEs.some(e=>e.type==='yoga');
     const isWalkOnly=exEs.every(e=>e.type==='walk'||e.type==='yoga');
-    let oTxt=`【整體運動評估】本週：${tNames}，${exDays}天 / ${exMins}分鐘`;
+    const stackableNote=stackExEs.length>0?`（${stackExEs.map(e=>tLbl[e.type]).join('、')}可與主訓練同天疊加，已計入恢復加分）`:'';
+    const tNames=[...new Set(exEs.map(e=>tLbl[e.type]))].join('、');
+    let oTxt=`【整體運動評估】本週：${tNames}，主訓練${exDays}天 / 總${exMins}分鐘${stackableNote}`;
     if(sNote)oTxt+=`；${sNote}。`;else oTxt+='。';
     if(el==='excellent'||el==='good'){oTxt+='整體活動量達到建議標準，';if(hasStr&&hasCar)oTxt+='阻力訓練與有氧都有覆蓋，是最均衡的模式，維持現有節奏即可。';else if(hasStr)oTxt+='阻力訓練充足；若想提升心肺，可補充每週1次30分鐘有氧。';else oTxt+='有氧比例充足；建議每週加入1–2次阻力訓練，維持肌肉量與基礎代謝。';}
     else if(el==='fair'){oTxt+='活動量尚可但有提升空間。';if(isWalkOnly)oTxt+='步行是很好的基礎；若以身體組成改善為目標，建議逐步加入每週1–2次輕度阻力訓練。';else if(!hasStr)oTxt+='目前缺乏阻力訓練，建議加入每週1–2次重訓或HIIT。';else oTxt+='建議把每週有效訓練時間提升至150分鐘以上，可分3–4次完成。';}
     else oTxt+='整體活動量偏低，是影響身體年齡最明顯的因素。建議先從最容易維持的項目開始，例如每天固定步行20分鐘。';
     advs.push({dot:el==='poor'?'bad':el==='fair'?'warn':'good',text:oTxt});
     if(hasWalk&&!hasHI&&exDays>=3)advs.push({dot:'warn',text:'步行是很好的有氧基礎，但對肌肉量刺激有限。建議在步行外額外安排每週1–2次阻力訓練，兩者互補效果最好。'});
+    if(hasYoga&&exDays===0)advs.push({dot:'warn',text:'瑜珈/冥想有助壓力管理與柔軟度，但對心肺與肌肉量的刺激有限。若想全面改善身體組成，建議另外加入每週2次阻力訓練或有氧。'});
+    if(hasYoga&&hasStr)advs.push({dot:'good',text:'重訓搭配冥想/伸展是很好的組合：重訓刺激肌肉與代謝，冥想降低皮質醇、改善睡眠品質，兩者互補效果顯著。'});
     if(exMins>0&&exMins<150)advs.push({dot:'warn',text:`本週運動總時間約${exMins}分鐘，低於建議的每週150分鐘中等強度活動。`});
     if(el==='excellent'||el==='good')strs.push(`本週運動組合：${tNames}，${exDays}天 / ${exMins}分鐘${stepsD}`);
     else pris.push(`每週運動總量偏低（${exDays}天 / ${exMins}分鐘），建議逐步增加`);
@@ -1072,6 +1217,9 @@ function calculate(){
   const slbl=['','需改善','普通','良好','優秀','卓越'];
   document.getElementById('scLbl').textContent=`整體評級：${slbl[totalScore>=90?5:totalScore>=75?4:totalScore>=60?3:totalScore>=45?2:1]}`;
   if(bType){document.getElementById('bodyTypeCard').style.display='block';document.getElementById('btType').textContent=bType;document.getElementById('btDesc').textContent=bDesc;}
+
+  // ── ANIMAL BODY TYPE ──
+  renderAnimal({bf,mm,mr,bmi,totalScore,gender,exEs,age,weight,height});
   const rank=peerRank({age,gender,totalScore,bioAge,bmi,waist,sys,dia,glucose,slpH:slpDur,totalExMins:exMins,smoking});
   document.getElementById('rankPct').innerHTML=`${rank.p}<span>%</span>`;
   document.getElementById('rankSub').textContent=`${rank.band} · ${gender==='male'?'男性':'女性'} · ${rank.tier}`;
@@ -1107,8 +1255,162 @@ function calculate(){
   if(!advs.length)advs.push({dot:'good',text:'各項數據均在良好範圍，繼續維持現有生活習慣和訓練計劃。'});
   advs.forEach(a=>{const d=document.createElement('div');d.className='adv-item';d.innerHTML=`<div class="adv-dot ${a.dot}"></div><div>${a.text}</div>`;al.appendChild(d);});
 
-  window._resultText=`【身體年齡評估結果】\n身體年齡：${bioAge}歲（實際${age}歲${diff>=0?' / 年輕'+diff+'歲':' / 較老'+Math.abs(diff)+'歲'}）\n健康評分：${totalScore}/100\n台灣同齡排名：前${100-rank.p}%\n身材類型：${bShort}\n\n優先改善：${pris.slice(0,3).join('、')||'無'}\n目前優勢：${strs.slice(0,3).join('、')||'無'}`;
+  window._resultText=`【身體年齡評估結果】\n${window._animalText||''}\n身體年齡：${bioAge}歲（實際${age}歲${diff>=0?' / 年輕'+diff+'歲':' / 較老'+Math.abs(diff)+'歲'}）\n健康評分：${totalScore}/100\n台灣同齡排名：前${100-rank.p}%\n身材類型：${bShort}\n\n優先改善：${pris.slice(0,3).join('、')||'無'}\n目前優勢：${strs.slice(0,3).join('、')||'無'}`;
   window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── ANIMAL BODY TYPE ENGINE ──
+function renderAnimal({bf,mm,mr,bmi,totalScore,gender,exEs,age,weight,height}){
+  // Determine key body composition profile
+  const hasBodyComp = bf!==null || mm!==null || mr!==null;
+  const bmiVal = bmi || (weight&&height ? weight/(height/100)**2 : null);
+
+  // BodyFat thresholds by gender
+  const bfLow  = gender==='male' ? 12 : 18;
+  const bfMid  = gender==='male' ? 18 : 25;
+  const bfHigh = gender==='male' ? 25 : 32;
+  const bfVHigh= gender==='male' ? 30 : 38;
+
+  // Muscle mass ratio
+  const mmR = (mm&&weight) ? mm/weight : null;
+  const highMuscle = (mmR!==null && mmR>(gender==='male'?0.43:0.33)) ||
+                     (mr!==null  && mr>(gender==='male'?82:75));
+  const lowMuscle  = (mmR!==null && mmR<(gender==='male'?0.38:0.28)) ||
+                     (mr!==null  && mr<(gender==='male'?72:65));
+
+  const hasExercise = exEs && exEs.length>0;
+  const hasHighInt  = exEs && exEs.some(e=>['strength','hiit','mixed'].includes(e.type));
+
+  // Pick animal based on profile
+  let animal = null;
+
+  // === LEAN & MUSCULAR ===
+  if(bf!==null && bf<bfLow && highMuscle){
+    animal = {
+      emoji:'🐆', name:'獵豹', tagline:'精實、快速、爆發力十足',
+      desc:'你的體脂率低、肌肉量充足，就像獵豹一樣——精實的身型配上強健的肌肉，隨時能全力衝刺。這是大多數人夢寐以求的體型，代謝效率高，身體恢復能力強。',
+      tip:'🎯 維持建議：保持阻力訓練的一致性，注意蛋白質攝取，不要讓訓練量超過恢復能力。',
+      stats:[{icon:'⚡',label:'代謝效率',val:'極高'},{icon:'💪',label:'肌肉量',val:'充足'},{icon:'🔥',label:'體脂',val:'精實'}]
+    };
+  }
+  // === LEAN BUT LOW MUSCLE ===
+  else if(bf!==null && bf<bfLow && !highMuscle){
+    animal = {
+      emoji:'🦅', name:'雄鷹', tagline:'輕盈靈活，有待強化翅膀肌力',
+      desc:'你的體脂很低，就像老鷹一樣輕盈，但若肌肉量不夠充足，飛行的持久力就有限。輕盈是優點，但建議補充阻力訓練來強化整體力量，避免隨年齡增長肌肉量流失過快。',
+      tip:'🎯 重點：每週加入2次阻力訓練，搭配充足蛋白質（每公斤體重1.6g以上）。',
+      stats:[{icon:'🕊️',label:'體態',val:'輕盈'},{icon:'⚠️',label:'肌肉量',val:'可加強'},{icon:'🔥',label:'體脂',val:'偏低'}]
+    };
+  }
+  // === BALANCED & HEALTHY ===
+  else if(bf!==null && bf>=bfLow && bf<bfMid && !lowMuscle){
+    animal = {
+      emoji:'🦁', name:'獅子', tagline:'均衡強健，王者之姿',
+      desc:'你的體脂率和肌肉量都在理想範圍，就像獅子一樣——強壯但不過量，靈活卻不失力量。這是最理想的健康體型區間，代謝穩定，日常體力充沛。',
+      tip:'🎯 維持建議：保持規律的混合訓練（阻力＋有氧），注意睡眠品質，讓身體持續在最佳狀態。',
+      stats:[{icon:'⚖️',label:'體態',val:'均衡'},{icon:'💪',label:'肌力',val:'良好'},{icon:'❤️',label:'代謝',val:'穩定'}]
+    };
+  }
+  // === HIGH MUSCLE HIGH WEIGHT (powerlifter type) ===
+  else if(bmiVal!==null && bmiVal>=27 && highMuscle){
+    animal = {
+      emoji:'🐘', name:'大象', tagline:'力量型體格，壯碩而有力',
+      desc:'你的體重偏高，但肌肉量豐富，就像大象一樣——看起來壯碩，但力量驚人、耐力十足。這種體型在力量型運動中有天然優勢，代謝風險也比同等體重的低肌肉族群低很多。',
+      tip:'🎯 建議方向：維持阻力訓練的同時，補充有氧提升心肺功能，讓體重管理更有彈性。',
+      stats:[{icon:'🏋️',label:'力量',val:'強大'},{icon:'💪',label:'肌肉量',val:'豐富'},{icon:'📈',label:'體重',val:'偏高'}]
+    };
+  }
+  // === HIGH BODY FAT, LOWER MUSCLE (soft physique) ===
+  else if(bf!==null && bf>=bfHigh && lowMuscle){
+    animal = {
+      emoji:'🐼', name:'貓熊', tagline:'圓潤可愛，等待覺醒的潛力',
+      desc:'體脂率偏高加上肌肉量不足，就像貓熊一樣——軟萌但代謝偏低，容易囤積熱量。好消息是：貓熊是很受歡迎的動物，而且這個體型是最容易透過規律訓練改變的！改變起點越早，效果越顯著。',
+      tip:'🎯 起點建議：先從每天15分鐘步行建立習慣，再逐步加入每週2次輕度阻力訓練，飲食先從減少手搖飲開始。',
+      stats:[{icon:'⬆️',label:'體脂',val:'偏高'},{icon:'⚠️',label:'肌肉量',val:'偏低'},{icon:'🚀',label:'改善潛力',val:'很大'}]
+    };
+  }
+  // === HIGH BODY FAT, DECENT MUSCLE ===
+  else if(bf!==null && bf>=bfHigh){
+    animal = {
+      emoji:'🐻', name:'棕熊', tagline:'儲能體質，力量潛藏其中',
+      desc:'就像棕熊一樣，你的身體儲存了大量能量，肌肉量還不錯但被體脂覆蓋著。棕熊在需要時可以爆發驚人的力量——你也一樣，只需要系統性的訓練來讓肌肉更清晰呈現。',
+      tip:'🎯 重點：有氧搭配阻力訓練，飯後步行15分鐘有效改善血糖代謝，同時避免睡前兩小時進食。',
+      stats:[{icon:'⬆️',label:'體脂',val:'偏高'},{icon:'💪',label:'肌力',val:'潛力豐富'},{icon:'⚡',label:'方向',val:'調整中'}]
+    };
+  }
+  // === BMI ONLY paths (no body comp data) ===
+  else if(bmiVal!==null && bmiVal<18.5){
+    animal = {
+      emoji:'🦩', name:'紅鶴', tagline:'纖細優雅，注意補充養分',
+      desc:'就像紅鶴一樣身形纖細，體重偏輕可能意味著肌肉量或體脂率偏低。建議補充體脂機數據確認真實體組成，並適當增加蛋白質攝取與阻力訓練。',
+      tip:'🎯 建議：每天確保攝取足夠熱量與蛋白質，每週加入2次阻力訓練刺激肌肉生長。',
+      stats:[{icon:'🕊️',label:'體型',val:'纖細'},{icon:'⚠️',label:'體重',val:'偏輕'},{icon:'🥩',label:'需補充',val:'蛋白質'}]
+    };
+  }
+  else if(bmiVal!==null && bmiVal>=18.5 && bmiVal<24){
+    animal = {
+      emoji:'🦊', name:'狐狸', tagline:'靈動均衡，聰明維持健康',
+      desc:'BMI在理想範圍，就像狐狸一樣——聰明、靈活、體態均衡。建議補充體脂機或腰圍數據，讓評估更精確，確認這份均衡是真正的肌肉/體脂健康，還是「隱性肥胖」。',
+      tip:'🎯 下一步：補充體脂機數據或量腰圍，確認是否有「低肌肉量但BMI正常」的狀況。',
+      stats:[{icon:'✅',label:'BMI',val:'理想範圍'},{icon:'🦊',label:'靈活度',val:'良好'},{icon:'📊',label:'建議',val:'補充更多數據'}]
+    };
+  }
+  else if(bmiVal!==null && bmiVal>=24 && bmiVal<27){
+    animal = {
+      emoji:'🦭', name:'海豹', tagline:'圓潤活力，很有潛力的體型',
+      desc:'BMI略高，就像海豹一樣——看起來圓潤，但其實非常靈活，在水中（適合的環境）表現出色。若你有規律運動，這個BMI可能含有相當的肌肉量，建議以體脂率和腰圍來輔助判斷。',
+      tip:'🎯 確認方向：量量腰圍（男≤90cm / 女≤80cm），搭配體脂機確認體組成，別只靠BMI判斷。',
+      stats:[{icon:'📈',label:'BMI',val:'略高'},{icon:'💡',label:'提示',val:'需確認體組成'},{icon:'🏊',label:'活動力',val:'良好'}]
+    };
+  }
+  else if(bmiVal!==null && bmiVal>=27){
+    animal = {
+      emoji:'🦛', name:'犀牛', tagline:'厚實有力，改變從今天開始',
+      desc:'就像犀牛一樣體格厚實。BMI偏高，但犀牛的皮膚極其堅韌、生命力旺盛——重要的是內在健康指標（血壓、血糖、腰圍）。若這些數值正常，代謝風險比想像低；若偏高，建議優先從飲食和日常活動量著手。',
+      tip:'🎯 立即行動：每天飯後散步15分鐘、晚餐減少精緻澱粉，這兩件事執行3週後再評估。',
+      stats:[{icon:'📈',label:'BMI',val:'肥胖範圍'},{icon:'💪',label:'生命力',val:'旺盛'},{icon:'🔑',label:'關鍵',val:'改善飲食與活動'}]
+    };
+  }
+  // === HIGH FITNESS ===
+  else if(totalScore>=85 && !hasBodyComp){
+    animal = {
+      emoji:'🐬', name:'海豚', tagline:'全方位健康，聰明又靈活',
+      desc:'你的整體健康評分很高！就像海豚一樣——聰明、有活力、對環境適應能力強。各項指標均衡良好，繼續保持這個生活節奏，同時補充體組成數據讓評估更完整。',
+      tip:'🎯 精進方向：補充體脂機數據確認體組成，讓健康管理更精準。',
+      stats:[{icon:'⭐',label:'整體評分',val:'優秀'},{icon:'🔄',label:'適應力',val:'強'},{icon:'📊',label:'建議',val:'補充體組成數據'}]
+    };
+  }
+  // DEFAULT
+  else {
+    animal = {
+      emoji:'🦒', name:'長頸鹿', tagline:'正在探索最適合自己的高度',
+      desc:'就像長頸鹿一樣，你正在找到屬於自己的位置。填寫更多數據（特別是體脂率和肌肉量），可以讓我們給你更精準的動物對照和健康建議！',
+      tip:'💡 補充建議：前往步驟一填寫體態組成數據，即可解鎖更精準的動物體型對照。',
+      stats:[{icon:'📊',label:'數據',val:'需補充'},{icon:'🔍',label:'評估',val:'初步判斷'},{icon:'✨',label:'潛力',val:'待發掘'}]
+    };
+  }
+
+  if(!animal) return;
+
+  const card = document.getElementById('animalCard');
+  card.style.display = 'block';
+  document.getElementById('animalEmoji').textContent = animal.emoji;
+  document.getElementById('animalName').textContent = animal.name;
+  document.getElementById('animalTagline').textContent = animal.tagline;
+  document.getElementById('animalDesc').textContent = animal.desc;
+  document.getElementById('animalTip').textContent = animal.tip;
+
+  const statsEl = document.getElementById('animalStats');
+  statsEl.innerHTML = animal.stats.map(s=>
+    `<div style="background:rgba(255,255,255,0.7);border:1px solid rgba(45,106,79,0.15);border-radius:10px;padding:8px 12px;font-size:12px;text-align:center;min-width:80px;">
+      <div style="font-size:16px;">${s.icon}</div>
+      <div style="font-weight:800;color:var(--ink);margin:3px 0 1px;">${s.val}</div>
+      <div style="color:var(--text3);font-size:11px;">${s.label}</div>
+    </div>`
+  ).join('');
+
+  // Add to copy text
+  window._animalText = `動物體型：${animal.emoji} ${animal.name}（${animal.tagline}）`;
 }
 
 function copyRes(){
